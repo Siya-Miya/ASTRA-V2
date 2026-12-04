@@ -107,6 +107,7 @@ function App() {
             {...sharedProps}
             onOpenBodyMap={() => setActivePage("body-map")}
             onOpenAlerts={() => setActivePage("alerts")}
+            onOpenVitals={() => setActivePage("vitals")}
             onGenerateDemo={handleGenerateDemoTelemetry}
           />
         );
