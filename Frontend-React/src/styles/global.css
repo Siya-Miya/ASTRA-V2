@@ -195,3 +195,65 @@ button:focus-visible {
     bottom: 76px;
   }
 }
+
+
+.astra-voice-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.astra-voice-form label {
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+
+.astra-voice-form textarea {
+  width: 100%;
+  min-height: 104px;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  outline: none;
+  background: #081321;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.astra-voice-form textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(54, 185, 233, 0.12);
+}
+
+.astra-voice-form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+
+.astra-voice-form-footer > span {
+  margin-right: auto;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
+.astra-voice-form-footer .action-button,
+.astra-voice-form-footer .astra-voice-record-button {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 0.68rem;
+}
+
+.astra-voice-status {
+  margin: 13px 0 0;
+  color: var(--accent);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
