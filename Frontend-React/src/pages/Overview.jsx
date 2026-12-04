@@ -69,7 +69,7 @@ function Overview({
             </div>
             <button className="text-action" type="button" onClick={onOpenBodyMap}>OPEN BODY MAP ↗</button>
           </div>
-          <BodyMapWorkspace compact onExpand={onOpenBodyMap} />
+          <BodyMapWorkspace compact onExpand={onOpenBodyMap} readings={readings} alerts={alerts} />
         </section>
 
         <section className="overview-panel vitals-panel">
