@@ -81,3 +81,5 @@
 .region-details.is-compact .region-telemetry-row { padding: 7px 0; }
 .region-details.is-compact .region-telemetry-row small { display: none; }
 .region-details.is-compact .region-context-note { font-size: 9px; margin: 8px 0; }
+
+.legend-indicator.selected-key { background: var(--accent); box-shadow: 0 0 7px rgba(54,185,233,.45); }
