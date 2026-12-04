@@ -112,7 +112,7 @@ function App() {
           />
         );
       case "body-map":
-        return <BodyMap />;
+        return <BodyMap {...sharedProps} />;
       case "vitals":
         return <Vitals {...sharedProps} />;
       case "health-history":
