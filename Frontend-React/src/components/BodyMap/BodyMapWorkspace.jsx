@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { bodyRegions } from "../../data/bodyRegions";
-import { metricDefinitions } from "../../data/missionData";
 import BodyControls from "./BodyControls";
 import BodyDiagram from "./BodyDiagram";
 import BodyLegend from "./BodyLegend";
@@ -55,14 +54,6 @@ function BodyMapWorkspace({
     if (firstRegion) handleRegionSelect(firstRegion.id);
   }
 
-  function handleInspectAlert(alert) {
-    const metric = metricDefinitions.find((item) => alert.alert_type?.startsWith(item.id));
-    const region = metric && bodyRegions.find((item) => item.metrics.includes(metric.id));
-    if (region) {
-      setView(region.view);
-      handleRegionSelect(region.id);
-    }
-  }
 
   const regionAlerts = alerts.filter((alert) =>
     alert.status !== "resolved" &&
@@ -93,9 +84,7 @@ function BodyMapWorkspace({
         <RegionDetails
           region={selectedDetails}
           readings={readings}
-          alerts={alerts}
           regionAlerts={regionAlerts}
-          onInspectAlert={handleInspectAlert}
           compact={compact}
         />
       </div>
