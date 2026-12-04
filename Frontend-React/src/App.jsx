@@ -18,6 +18,14 @@ import {
   saveReading,
 } from "./services/missionApi";
 
+async function fetchMissionData(crewId) {
+  return Promise.all([
+    getCrew(),
+    getReadings(crewId),
+    getAlerts(),
+  ]);
+}
+
 function App() {
   const [activePage, setActivePage] = useState("overview");
   const [selectedBodyRegion, setSelectedBodyRegion] = useState("chest");
@@ -30,11 +38,7 @@ function App() {
 
   const loadMissionData = useCallback(async () => {
     try {
-      const [crewData, readingData, alertResult] = await Promise.all([
-        getCrew(),
-        getReadings(selectedCrewId),
-        getAlerts(),
-      ]);
+      const [crewData, readingData, alertResult] = await fetchMissionData(selectedCrewId);
 
       setCrew(crewData);
       setReadings(readingData);
@@ -53,8 +57,37 @@ function App() {
   }, [selectedCrewId]);
 
   useEffect(() => {
-    loadMissionData();
-  }, [loadMissionData]);
+    let isCurrentRequest = true;
+
+    async function syncMissionData() {
+      try {
+        const [crewData, readingData, alertResult] = await fetchMissionData(selectedCrewId);
+
+        if (!isCurrentRequest) return;
+
+        setCrew(crewData);
+        setReadings(readingData);
+        setAlerts(alertResult.data || []);
+
+        if (crewData.length > 0 && !crewData.some((member) => member.id === selectedCrewId)) {
+          setSelectedCrewId(crewData[0].id);
+        }
+
+        setApiStatus("online");
+        setApiError("");
+      } catch (error) {
+        if (!isCurrentRequest) return;
+        setApiStatus("offline");
+        setApiError(error.message || "Could not connect to the ASTRA API.");
+      }
+    }
+
+    syncMissionData();
+
+    return () => {
+      isCurrentRequest = false;
+    };
+  }, [selectedCrewId]);
 
   const selectedCrew = useMemo(
     () => crew.find((member) => member.id === selectedCrewId) || null,
