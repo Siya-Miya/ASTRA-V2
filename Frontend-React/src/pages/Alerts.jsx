@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { formatRecordedAt } from "../data/missionData";
+import { metricDefinitions, formatRecordedAt } from "../data/missionData";
+import { bodyRegions } from "../data/bodyRegions";
 
-function Alerts({ alerts, onAcknowledge }) {
+function Alerts({ alerts, onAcknowledge, onInspectRegion }) {
   const [busyId, setBusyId] = useState(null);
   const [actionError, setActionError] = useState("");
 
@@ -18,6 +19,11 @@ function Alerts({ alerts, onAcknowledge }) {
   }
 
   const sortedAlerts = [...alerts].sort((a, b) => new Date(b.triggered_at) - new Date(a.triggered_at));
+
+  function getLinkedRegion(alert) {
+    const metric = metricDefinitions.find((item) => alert.alert_type?.startsWith(item.id));
+    return metric ? bodyRegions.find((region) => region.metrics.includes(metric.id)) : null;
+  }
 
   return (
     <section className="monitor-page">
@@ -39,28 +45,36 @@ function Alerts({ alerts, onAcknowledge }) {
         </section>
       ) : (
         <div className="alert-list">
-          {sortedAlerts.map((alert) => (
-            <article className="alert-card" key={alert.id}>
-              <div className="alert-card-top">
-                <span className={`severity-tag severity-${alert.severity}`}>{alert.severity}</span>
-                <span className={`alert-state state-${alert.status}`}>{alert.status}</span>
-              </div>
-              <h2>{alert.alert_type.replaceAll("_", " ")}</h2>
-              <p>{alert.message}</p>
-              <div className="alert-meta">
-                <span>{alert.astronaut || `Crew ID ${alert.crew_id}`}</span>
-                <span>{formatRecordedAt(alert.triggered_at)}</span>
-              </div>
-              {alert.status === "open" && (
-                <button className="action-button" type="button" disabled={busyId === alert.id} onClick={() => handleAcknowledge(alert.id)}>
-                  {busyId === alert.id ? "ACKNOWLEDGING..." : "ACKNOWLEDGE ALERT"}
-                </button>
-              )}
-            </article>
-          ))}
+          {sortedAlerts.map((alert) => {
+            const linkedRegion = getLinkedRegion(alert);
+            return (
+              <article className="alert-card" key={alert.id}>
+                <div className="alert-card-top">
+                  <span className={`severity-tag severity-${alert.severity}`}>{alert.severity}</span>
+                  <span className={`alert-state state-${alert.status}`}>{alert.status}</span>
+                </div>
+                <h2>{alert.alert_type.replaceAll("_", " ")}</h2>
+                <p>{alert.message}</p>
+                <div className="alert-meta">
+                  <span>{alert.astronaut || `Crew ID ${alert.crew_id}`}</span>
+                  <span>{formatRecordedAt(alert.triggered_at)}</span>
+                </div>
+                {linkedRegion && (
+                  <button className="text-action alert-region-link" type="button" onClick={() => onInspectRegion?.(linkedRegion.id)}>
+                    INSPECT ASSOCIATED REGION: {linkedRegion.name.toUpperCase()} ↗
+                  </button>
+                )}
+                {alert.status === "open" && (
+                  <button className="action-button" type="button" disabled={busyId === alert.id} onClick={() => handleAcknowledge(alert.id)}>
+                    {busyId === alert.id ? "ACKNOWLEDGING..." : "ACKNOWLEDGE ALERT"}
+                  </button>
+                )}
+              </article>
+            );
+          })}
         </div>
       )}
-      <p className="data-disclaimer">Acknowledging an alert records that it has been seen. It does not resolve the underlying event or replace flight-surgeon review.</p>
+      <p className="data-disclaimer">Region links are navigation aids based on configured metric associations, not sensor localisation or anatomical findings. Acknowledging an alert records that it has been seen; it does not resolve the event or replace flight-surgeon review.</p>
     </section>
   );
 }
