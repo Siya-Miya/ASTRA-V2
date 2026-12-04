@@ -10,6 +10,7 @@ import Vitals from "./pages/Vitals";
 import HealthHistory from "./pages/HealthHistory";
 import Alerts from "./pages/Alerts";
 import AstraAssist from "./pages/AstraAssist";
+import GlobalVoiceAssistant from "./components/voice/GlobalVoiceAssistant";
 
 import {
   acknowledgeAlert,
@@ -210,6 +211,7 @@ function App() {
           {renderPage()}
         </Workspace>
       </div>
+      <GlobalVoiceAssistant onNavigate={setActivePage} />
     </div>
   );
 }
