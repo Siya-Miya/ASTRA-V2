@@ -12,7 +12,6 @@ function BodyMapWorkspace({
   alerts = [],
   initialSelectedRegion = "chest",
   onSelectedRegionChange,
-  onFocusChange,
 }) {
   const initialRegion =
     bodyRegions.find((item) => item.id === initialSelectedRegion) ||
@@ -21,8 +20,6 @@ function BodyMapWorkspace({
 
   const [view, setView] = useState(initialRegion?.view || "front");
   const [selectedRegion, setSelectedRegion] = useState(initialRegion?.id || "chest");
-  const [focused, setFocused] = useState(false);
-  const [faceZoomed, setFaceZoomed] = useState(false);
   const selectedDetails = bodyRegions.find((region) => region.id === selectedRegion) || null;
 
   const regionStatuses = useMemo(() => {
@@ -41,27 +38,15 @@ function BodyMapWorkspace({
     if (regionId === "head") {
       setView("head");
       setSelectedRegion("head-forehead");
-      setFaceZoomed(false);
-      setFocused(true);
       onSelectedRegionChange?.("head-forehead");
-      onFocusChange?.("head-forehead");
       return;
     }
-
-    if (regionId.startsWith("head-")) setFaceZoomed(true);
-
     setSelectedRegion(regionId);
-    setFocused(true);
     onSelectedRegionChange?.(regionId);
-    onFocusChange?.(regionId);
   }
 
   function handleViewChange(nextView) {
     setView(nextView);
-    setFocused(false);
-    setFaceZoomed(false);
-    onFocusChange?.(null);
-
     if (nextView === "front" || nextView === "back") {
       const firstRegion = bodyRegions.find((region) => region.view === nextView && region.id !== "head");
       if (firstRegion) {
@@ -71,29 +56,21 @@ function BodyMapWorkspace({
     }
   }
 
-  function handleResetFocus() {
-    setFocused(false);
-    onFocusChange?.(null);
-  }
-
   function handleHeadBack() {
     setView("front");
     setSelectedRegion("head");
-    setFocused(false);
-    setFaceZoomed(false);
     onSelectedRegionChange?.("head");
-    onFocusChange?.(null);
   }
 
+  const regionAlerts = alerts.filter((alert) =>
+    alert.status !== "resolved" &&
+    (selectedDetails?.metrics || []).some((metric) => alert.alert_type?.startsWith(metric))
+  );
+
   return (
-    <div className={"body-map-workspace " + (compact ? "is-compact" : "is-full") + (focused ? " is-focused" : "")}>
+    <div className={`body-map-workspace ${compact ? "is-compact" : "is-full"}`}>
       <div className="body-map-toolbar">
-        <BodyControls
-          view={view}
-          focused={focused}
-          onViewChange={handleViewChange}
-          onResetFocus={handleResetFocus}
-        />
+        <BodyControls view={view} onViewChange={handleViewChange} />
         {compact && (
           <button className="body-map-expand" type="button" onClick={onExpand}>
             OPEN BODY MAP <span aria-hidden="true">↗</span>
@@ -104,23 +81,20 @@ function BodyMapWorkspace({
         <div className="body-map-visual">
           <BodyDiagram
             view={view}
-            mode={compact && !focused ? "compact" : "full"}
-            focused={focused}
-            faceZoomed={faceZoomed}
+            mode={compact ? "compact" : "full"}
             selectedRegion={selectedRegion}
             regionStatuses={regionStatuses}
             onRegionSelect={handleRegionSelect}
             onHeadBack={handleHeadBack}
           />
-          {view !== "head" && !focused && <BodyLegend />}
+          {view !== "head" && <BodyLegend />}
         </div>
-        {!(compact && !focused) && (
-          <RegionDetails
-            region={selectedDetails}
-            readings={readings}
-            focused={focused}
-          />
-        )}
+        <RegionDetails
+          region={selectedDetails}
+          readings={readings}
+          regionAlerts={regionAlerts}
+          compact={compact}
+        />
       </div>
       <p className="body-map-disclaimer">
         Illustrative surface map only. Region selection is for navigation and monitoring context, not diagnosis or anatomical sensor localisation.

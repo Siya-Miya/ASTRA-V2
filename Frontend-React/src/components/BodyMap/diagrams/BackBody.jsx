@@ -1,36 +1,12 @@
-import { useLayoutEffect, useRef, useState } from "react";
-
-function BackBody({ selectedRegion, regionStatuses, onRegionSelect, focused }) {
-  const selectedPathRef = useRef(null);
-  const [viewBox, setViewBox] = useState("0 0 400 700");
-
-  useLayoutEffect(() => {
-    if (!focused) {
-      setViewBox("0 0 400 700");
-      return;
-    }
-
-    const path = selectedPathRef.current;
-    if (!path) return;
-
-    const bounds = path.getBBox();
-    const width = Math.max(155, bounds.width * 1.8);
-    const height = Math.max(175, bounds.height * 1.8);
-    const x = bounds.x + bounds.width / 2 - width / 2;
-    const y = bounds.y + bounds.height / 2 - height / 2;
-
-    setViewBox([x, y, width, height].join(" "));
-  }, [focused, selectedRegion]);
-
+function BackBody({ selectedRegion, regionStatuses, onRegionSelect }) {
   const getRegionClass = (regionId) => {
     const status = regionStatuses[regionId] || "normal";
-    return "body-region status-" + status + (selectedRegion === regionId ? " selected" : "");
+    return `body-region status-${status} ${selectedRegion === regionId ? "selected" : ""}`;
   };
 
   const renderRegion = (regionId, path) => (
     <path
       key={regionId}
-      ref={selectedRegion === regionId ? selectedPathRef : null}
       d={path}
       className={getRegionClass(regionId)}
       onClick={() => onRegionSelect(regionId)}
@@ -47,7 +23,7 @@ function BackBody({ selectedRegion, regionStatuses, onRegionSelect, focused }) {
   );
 
   return (
-    <svg viewBox={viewBox} className="anatomical-svg" xmlns="http://www.w3.org/2000/svg" aria-label="Back anatomical body diagram" role="group">
+    <svg viewBox="0 0 400 700" className="anatomical-svg" xmlns="http://www.w3.org/2000/svg" aria-label="Back anatomical body diagram" role="group">
       <defs>
         <linearGradient id="bodyBaseBack" x1="0" x2="1" y1="0" y2="1">
           <stop offset="0%" stopColor="#18364d" />

@@ -1,77 +1,112 @@
-import { metricDefinitions, formatRecordedAt } from "../../data/missionData";
+import {
+  metricDefinitions,
+  latestReadingsByMetric,
+  formatRecordedAt,
+} from "../../data/missionData";
 
-function RegionDetails({ region, readings = [], focused = false }) {
-  if (!region) return null;
+function TrendChart({ metric, readings }) {
+  const points = [...readings]
+    .filter((reading) => reading.metric === metric.id && Number.isFinite(Number(reading.value)))
+    .sort((a, b) => new Date(a.recorded_at) - new Date(b.recorded_at))
+    .slice(-8);
 
-  if (!focused) {
-    return (
-      <aside className="region-details">
-        <span className="eyebrow">ANATOMICAL INSPECTION</span>
-        <h3>Select a region</h3>
-        <p>Choose an area on the body map to zoom in and review health history linked to that region.</p>
-        <span className="region-detail-note">Only recorded data with an explicit region association will be shown.</span>
-      </aside>
-    );
+  if (points.length === 0) {
+    return <p className="region-empty-history">No history recorded for this metric yet.</p>;
   }
 
-  const metrics = metricDefinitions.filter((metric) => (region.metrics || []).includes(metric.id));
-  const metricLookup = {};
-  metricDefinitions.forEach((metric) => {
-    metricLookup[metric.id] = metric;
-  });
+  const values = points.map((point) => Number(point.value));
 
-  const history = [...readings]
-    .filter((reading) => (region.metrics || []).includes(reading.metric))
-    .sort((a, b) => new Date(b.recorded_at) - new Date(a.recorded_at));
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min || 1;
+  const coordinates = values.map((value, index) => {
+    const x = points.length === 1 ? 50 : 8 + (index / (points.length - 1)) * 84;
+    const y = 44 - ((value - min) / range) * 34;
+    return `${x},${y}`;
+  }).join(" ");
 
   return (
-    <aside className="region-details is-focused">
-      <div className="region-history-heading">
-        <div>
-          <span className="eyebrow">ANATOMICAL FOCUS / HEALTH HISTORY</span>
-          <h3>{region.name}</h3>
-        </div>
-        <span className="region-history-count">{history.length} RECORDS</span>
+    <div className="region-trend">
+      <div className="region-trend-heading">
+        <span>{metric.label}</span>
+        <strong>{points[points.length - 1].value} {points[points.length - 1].unit}</strong>
       </div>
+      <svg viewBox="0 0 100 52" role="img" aria-label={`${metric.label} recent reading trend`}>
+        <line x1="6" y1="45" x2="94" y2="45" />
+        <polyline points={coordinates} />
+        {coordinates.split(" ").map((point, index) => {
+          const [cx, cy] = point.split(",");
+          return <circle key={index} cx={cx} cy={cy} r="2.2" />;
+        })}
+      </svg>
+      <small>{points.length} most recent records · latest {formatRecordedAt(points[points.length - 1].recorded_at)}</small>
+    </div>
+  );
+}
 
-      <p className="region-context-note">
-        Showing recorded history associated with this region. Current mission-wide vital signs and monitoring events are hidden while this focused view is active.
-      </p>
+function RegionDetails({ region, readings = [], regionAlerts = [], compact }) {
+  if (!region) return null;
 
-      {metrics.length === 0 ? (
-        <div className="region-history-empty">
-          <span>NO LINKED HEALTH HISTORY</span>
-          <p>No physiological metric is currently associated with this anatomical region. ASTRA will not display unrelated readings as if they were measured here.</p>
-        </div>
-      ) : history.length === 0 ? (
-        <div className="region-history-empty">
-          <span>NO RECORDED HISTORY</span>
-          <p>{metrics.map((metric) => metric.label).join(", ")} {metrics.length === 1 ? "is" : "are"} associated with this region, but no readings have been stored yet.</p>
-        </div>
-      ) : (
+  const latest = latestReadingsByMetric(readings);
+  const metrics = metricDefinitions.filter((metric) => region.metrics?.includes(metric.id));
+
+  return (
+    <aside className={`region-details ${compact ? "is-compact" : ""}`}>
+      <span className="eyebrow">SELECTED BODY REGION</span>
+      <h3>{region.name}</h3>
+      {metrics.length > 0 ? (
         <>
-          <div className="region-history-list">
-            {history.slice(0, 20).map((reading) => {
-              const metric = metricLookup[reading.metric];
+          <p className="region-context-note">
+            These monitoring metrics are associated with this region for navigation and review only. They are not anatomically localised sensor measurements.
+          </p>
+          <div className="region-telemetry-heading">
+            <span className="eyebrow">ASSOCIATED TELEMETRY</span>
+            <span>{regionAlerts.length} UNRESOLVED ALERTS</span>
+          </div>
+          <div className="region-telemetry-list">
+            {metrics.map((metric) => {
+              const reading = latest[metric.id];
+              const metricAlert = regionAlerts.find((alert) => alert.alert_type?.startsWith(metric.id));
               return (
-                <article className="region-history-item" key={reading.id}>
-                  <div className="region-history-item-top">
-                    <span className="region-history-metric">{metric?.label || reading.metric.replaceAll("_", " ")}</span>
-                    <strong>{reading.value} {reading.unit}</strong>
-                  </div>
-                  <div className="region-history-item-meta">
-                    <span>Source: {reading.source || "Unknown"}</span>
-                    <time>{formatRecordedAt(reading.recorded_at)}</time>
-                  </div>
-                </article>
+                <div className="region-telemetry-row" key={metric.id}>
+                  <span>{metric.label}</span>
+                  <strong className={metricAlert ? `status-${metricAlert.severity}` : ""}>
+                    {reading ? `${reading.value} ${reading.unit}` : "—"}
+                  </strong>
+                  <small>{reading ? formatRecordedAt(reading.recorded_at) : "No reading recorded"}</small>
+                </div>
               );
             })}
           </div>
-          {history.length > 20 && <p className="region-history-footnote">Showing the latest 20 of {history.length} linked records. Older entries remain available in Health History.</p>}
+          {!compact && (
+            <div className="region-history">
+              <span className="eyebrow">RECENT TELEMETRY HISTORY</span>
+              {metrics.map((metric) => (
+                <TrendChart key={metric.id} metric={metric} readings={readings} />
+              ))}
+            </div>
+          )}
+          {regionAlerts.length > 0 && (
+            <div className="region-linked-alerts">
+              <span className="eyebrow">LINKED ALERTS</span>
+              {regionAlerts.map((alert) => (
+                <article key={alert.id}>
+                  <span className={`severity-tag severity-${alert.severity}`}>{alert.severity}</span>
+                  <strong>{alert.alert_type.replaceAll("_", " ")}</strong>
+                  <p>{alert.message}</p>
+                </article>
+              ))}
+            </div>
+          )}
         </>
+      ) : (
+        <p className="region-context-note">
+          No body-region telemetry association is configured here yet. This avoids implying that a sensor has measured this specific anatomical area.
+        </p>
       )}
-
-      <span className="region-detail-note">Historical records only. These associations are for navigation and review, not proof of anatomical sensor localisation or a clinical assessment.</span>
+      <span className="region-detail-note">
+        {compact ? "Open the full Body Map to inspect telemetry history and linked alerts." : "Telemetry is operational context only and is not a diagnosis or anatomical assessment."}
+      </span>
     </aside>
   );
 }
