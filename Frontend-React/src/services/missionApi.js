@@ -39,3 +39,10 @@ export function acknowledgeAlert(alertId) {
     method: "PATCH",
   });
 }
+
+export function askKnowledge(question) {
+  return request("/knowledge/ask", {
+    method: "POST",
+    body: JSON.stringify({ question }),
+  });
+}
