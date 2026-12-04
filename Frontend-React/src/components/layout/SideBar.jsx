@@ -1,10 +1,9 @@
-
 const navigationItems = [
   { id: "overview", label: "Overview", icon: "◫" },
   { id: "body-map", label: "Body Map", icon: "♙" },
   { id: "vitals", label: "Vitals", icon: "♡" },
   { id: "health-history", label: "Health History", icon: "◷" },
-  { id: "report-problem", label: "Report a Problem", icon: "⚑" },
+  { id: "alerts", label: "Alert Centre", icon: "⚑" },
   { id: "astra-assist", label: "ASTRA Assist", icon: "✧" }
 ];
 
@@ -19,9 +18,8 @@ function SideBar({ activePage, onNavigate }) {
         {navigationItems.map((item) => (
           <button
             key={item.id}
-            className={`nav-item ${
-              activePage === item.id ? "active" : ""
-            }`}
+            type="button"
+            className={`nav-item ${activePage === item.id ? "active" : ""}`}
             onClick={() => onNavigate(item.id)}
           >
             <span className="nav-icon">{item.icon}</span>
