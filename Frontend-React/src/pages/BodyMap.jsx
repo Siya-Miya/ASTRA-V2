@@ -1,13 +1,13 @@
 import BodyMapWorkspace from "../components/BodyMap/BodyMapWorkspace";
 
-function BodyMap({ readings = [], alerts = [] }) {
+function BodyMap({ readings = [], alerts = [], initialSelectedRegion = "chest" }) {
   return (
     <section className="body-map-page">
       <div className="overview-heading">
         <div>
           <span className="eyebrow">MISSION CONTROL / CREW HEALTH</span>
           <h1>Body Map</h1>
-          <p>Select a region to inspect the illustrative anatomical view and crew telemetry context.</p>
+          <p>Select a region to inspect its associated monitoring metrics, recent readings, trends, and linked alerts.</p>
         </div>
       </div>
       <section className="overview-panel body-map-page-panel">
@@ -18,7 +18,11 @@ function BodyMap({ readings = [], alerts = [] }) {
           </div>
           <span className="panel-status">ILLUSTRATIVE VIEW</span>
         </div>
-        <BodyMapWorkspace readings={readings} alerts={alerts} />
+        <BodyMapWorkspace
+          readings={readings}
+          alerts={alerts}
+          initialSelectedRegion={initialSelectedRegion}
+        />
       </section>
     </section>
   );
