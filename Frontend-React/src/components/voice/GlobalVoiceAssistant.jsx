@@ -97,7 +97,7 @@ async function transcribeRecording(recording) {
 }
 
 function getNavigationCommand(transcript) {
-  const command = transcript.toLowerCase().replace(/[.!?]/g, "").trim();
+  const command = transcript.toLowerCase().replace(/^(hey\\s+)?astra[\\s,:-]*/i, "").replace(/[.!?]/g, "").trim();
 
   const commands = [
     { phrases: ["open overview", "show overview", "go to overview", "open dashboard"], page: "overview", label: "Overview" },
