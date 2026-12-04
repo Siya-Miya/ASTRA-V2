@@ -1,29 +1,63 @@
+import { useState } from "react";
 import BodyMapWorkspace from "../components/BodyMap/BodyMapWorkspace";
+import { metricDefinitions, latestReadingsByMetric, metricAlertStatus, formatRecordedAt } from "../data/missionData";
 
-function Overview({ onOpenBodyMap }) {
+function Overview({
+  crew,
+  readings,
+  alerts,
+  apiStatus,
+  apiError,
+  onOpenBodyMap,
+  onOpenAlerts,
+  onGenerateDemo,
+}) {
+  const [generating, setGenerating] = useState(false);
+  const [actionError, setActionError] = useState("");
+  const latest = latestReadingsByMetric(readings);
+  const activeAlerts = alerts.filter((alert) => alert.status !== "resolved");
+  const connectionLabel = apiStatus === "online"
+    ? "API CONNECTED"
+    : apiStatus === "connecting" ? "CONNECTING" : "API OFFLINE";
+
+  async function handleGenerateDemo() {
+    setGenerating(true);
+    setActionError("");
+    try {
+      await onGenerateDemo();
+    } catch (error) {
+      setActionError(error.message || "Could not save demo telemetry.");
+    } finally {
+      setGenerating(false);
+    }
+  }
+
   return (
     <section className="overview-page">
       <div className="overview-heading">
         <div>
           <span className="eyebrow">MISSION CONTROL / CREW HEALTH</span>
           <h1>Mission Overview</h1>
-          <p>Real-time crew health and physiological monitoring.</p>
+          <p>
+            {crew ? `${crew.name} · ${crew.role} · ${crew.crew_code}` : "Select a crew member to inspect monitoring data."}
+          </p>
         </div>
-
         <div className="mission-day">
-          <span>MISSION ELAPSED</span>
-          <strong>DAY 042</strong>
+          <span>DATA CONNECTION</span>
+          <strong>{connectionLabel}</strong>
         </div>
       </div>
 
-      <div className="alert-banner">
+      <div className={`alert-banner ${apiStatus === "offline" ? "connection-warning" : ""}`}>
         <div className="alert-banner-indicator"></div>
         <div>
-          <strong>HEALTH MONITORING ACTIVE</strong>
-          <p>Monitoring crew physiological and environmental conditions.</p>
+          <strong>{apiStatus === "online" ? "MISSION DATA AVAILABLE" : apiStatus === "connecting" ? "CONNECTING TO MISSION API" : "MISSION API UNAVAILABLE"}</strong>
+          <p>{apiStatus === "online" ? "Displaying records retrieved from the ASTRA database." : apiError || "Waiting for the Express backend on port 3000."}</p>
         </div>
-        <span className="alert-count">SYSTEM ONLINE</span>
+        <span className="alert-count">{activeAlerts.length} ACTIVE ALERTS</span>
       </div>
+
+      {actionError && <p className="inline-error" role="alert">{actionError}</p>}
 
       <div className="overview-grid">
         <section className="overview-panel body-panel">
@@ -32,9 +66,8 @@ function Overview({ onOpenBodyMap }) {
               <span className="eyebrow">ANATOMICAL MONITORING</span>
               <h2>Crew Body Overview</h2>
             </div>
-            <span className="panel-status">DEMO VIEW</span>
+            <button className="text-action" type="button" onClick={onOpenBodyMap}>OPEN BODY MAP ↗</button>
           </div>
-
           <BodyMapWorkspace compact onExpand={onOpenBodyMap} />
         </section>
 
@@ -42,33 +75,27 @@ function Overview({ onOpenBodyMap }) {
           <div className="panel-heading">
             <div>
               <span className="eyebrow">PHYSIOLOGICAL DATA</span>
-              <h2>Vital Signs</h2>
+              <h2>Latest Vital Signs</h2>
             </div>
-            <span className="panel-status">AWAITING DATA</span>
+            <span className="panel-status">{readings.length} RECORDS</span>
           </div>
-
           <div className="vital-list">
-            <div className="vital-card">
-              <span>HEART RATE</span>
-              <strong>-- <small>BPM</small></strong>
-              <p>Awaiting data</p>
-            </div>
-            <div className="vital-card">
-              <span>BLOOD OXYGEN</span>
-              <strong>-- <small>%</small></strong>
-              <p>Awaiting data</p>
-            </div>
-            <div className="vital-card">
-              <span>RESPIRATORY RATE</span>
-              <strong>-- <small>BR/MIN</small></strong>
-              <p>Awaiting data</p>
-            </div>
-            <div className="vital-card">
-              <span>SKIN TEMPERATURE</span>
-              <strong>-- <small>°C</small></strong>
-              <p>Awaiting data</p>
-            </div>
+            {metricDefinitions.map((metric) => {
+              const reading = latest[metric.id];
+              const status = metricAlertStatus(metric.id, alerts);
+              return (
+                <div className="vital-card" key={metric.id}>
+                  <span>{metric.label.toUpperCase()}</span>
+                  <strong>{reading ? reading.value : "—"} <small>{reading?.unit || metric.shortUnit}</small></strong>
+                  <p className={`vital-status status-${status}`}>
+                    {reading ? (status === "normal" ? "Recorded · no linked active alert" : `${status} alert active`) : "No reading recorded"}
+                  </p>
+                  {reading && <small className="vital-time">{formatRecordedAt(reading.recorded_at)}</small>}
+                </div>
+              );
+            })}
           </div>
+          <button className="text-action panel-link" type="button" onClick={() => window.dispatchEvent(new CustomEvent("astra:navigate", { detail: "vitals" }))}>VIEW ALL VITALS ↗</button>
         </section>
 
         <section className="overview-panel alerts-panel">
@@ -77,13 +104,40 @@ function Overview({ onOpenBodyMap }) {
               <span className="eyebrow">MONITORING EVENTS</span>
               <h2>Recent Alerts</h2>
             </div>
+            <button className="text-action" type="button" onClick={onOpenAlerts}>VIEW ALL ↗</button>
           </div>
-          <div className="empty-state">
-            <span>NO ALERTS DISPLAYED</span>
-            <p>Alert records will appear here when available.</p>
-          </div>
+          {activeAlerts.length === 0 ? (
+            <div className="empty-state">
+              <span>NO ACTIVE ALERTS</span>
+              <p>No unresolved alert records are currently stored for this crew member.</p>
+            </div>
+          ) : (
+            <div className="overview-alert-list">
+              {activeAlerts.slice(0, 3).map((alert) => (
+                <article className="overview-alert-item" key={alert.id}>
+                  <span className={`severity-tag severity-${alert.severity}`}>{alert.severity}</span>
+                  <div>
+                    <strong>{alert.alert_type.replaceAll("_", " ")}</strong>
+                    <p>{alert.message}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
       </div>
+
+      <section className="overview-panel simulator-panel">
+        <div>
+          <span className="eyebrow">DEVELOPMENT / TEST DATA</span>
+          <h2>Telemetry Simulator</h2>
+          <p>Save one clearly labelled demo reading for each vital sign to check the dashboard and history views.</p>
+        </div>
+        <button className="action-button" type="button" onClick={handleGenerateDemo} disabled={generating || apiStatus !== "online"}>
+          {generating ? "SAVING DEMO DATA..." : "GENERATE DEMO TELEMETRY"}
+        </button>
+      </section>
+      <p className="data-disclaimer">Demo telemetry is not real astronaut data, validated medical information, or a live sensor feed. Missing readings are shown as unavailable, not normal.</p>
     </section>
   );
 }
