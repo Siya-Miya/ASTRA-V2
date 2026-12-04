@@ -47,3 +47,151 @@ button:focus-visible {
 #root {
   min-height: 100vh;
 }
+
+
+/* Global ASTRA voice assistant */
+.astra-voice-launcher {
+  position: fixed;
+  right: 28px;
+  bottom: 26px;
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid rgba(54, 185, 233, 0.55);
+  border-radius: 999px;
+  background: #10243a;
+  color: #e8f0fa;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+.astra-voice-launcher:hover {
+  background: #17324d;
+}
+
+.astra-voice-launcher-icon {
+  color: var(--accent);
+  font-size: 1.15rem;
+  text-shadow: 0 0 12px rgba(54, 185, 233, 0.7);
+}
+
+.astra-voice-launcher.is-recording,
+.astra-voice-record-button.is-recording {
+  border-color: var(--critical);
+  color: #fff;
+  background: rgba(130, 30, 48, 0.92);
+}
+
+.astra-voice-panel {
+  position: fixed;
+  right: 28px;
+  bottom: 88px;
+  z-index: 1001;
+  width: min(390px, calc(100vw - 32px));
+  max-height: min(70vh, 620px);
+  overflow-y: auto;
+  padding: 22px;
+  border: 1px solid rgba(54, 185, 233, 0.35);
+  border-radius: 14px;
+  background: #0d1929;
+  color: var(--text-primary);
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.55);
+}
+
+.astra-voice-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.astra-voice-panel-heading h2 {
+  margin: 5px 0 0;
+  font-size: 1.25rem;
+}
+
+.astra-voice-close {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.astra-voice-instruction {
+  margin: 18px 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.astra-voice-record-button {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid rgba(54, 185, 233, 0.5);
+  border-radius: 7px;
+  background: rgba(54, 185, 233, 0.12);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.astra-voice-record-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.astra-voice-transcript,
+.astra-voice-answer {
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.astra-voice-transcript p,
+.astra-voice-answer p {
+  margin: 8px 0 0;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.astra-voice-error {
+  margin: 14px 0 0;
+  color: #ff8793;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.astra-voice-footnote {
+  margin: 16px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .astra-voice-launcher {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .astra-voice-panel {
+    right: 16px;
+    bottom: 76px;
+  }
+}
