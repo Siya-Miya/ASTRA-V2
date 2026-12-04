@@ -68,7 +68,30 @@ async function convertRecordingToWav(recording) {
   try {
     const audioData = await recording.arrayBuffer();
     const decodedAudio = await audioContext.decodeAudioData(audioData);
-    return createWavBlob(decodedAudio);
+
+    // Vosk's small English model works best with mono 16 kHz audio.
+    // Resample explicitly instead of passing the browser's native rate (often 48 kHz).
+    const OfflineAudioContextClass =
+      window.OfflineAudioContext || window.webkitOfflineAudioContext;
+
+    if (!OfflineAudioContextClass) {
+      throw new Error("This browser cannot prepare audio for offline transcription.");
+    }
+
+    const targetSampleRate = 16000;
+    const targetFrameCount = Math.ceil(decodedAudio.duration * targetSampleRate);
+    const offlineContext = new OfflineAudioContextClass(
+      1,
+      targetFrameCount,
+      targetSampleRate
+    );
+    const source = offlineContext.createBufferSource();
+    source.buffer = decodedAudio;
+    source.connect(offlineContext.destination);
+    source.start(0);
+
+    const resampledAudio = await offlineContext.startRendering();
+    return createWavBlob(resampledAudio);
   } finally {
     await audioContext.close();
   }
