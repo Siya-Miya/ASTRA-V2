@@ -10,6 +10,7 @@ function Overview({
   apiError,
   onOpenBodyMap,
   onOpenAlerts,
+  onOpenVitals,
   onGenerateDemo,
 }) {
   const [generating, setGenerating] = useState(false);
@@ -95,7 +96,7 @@ function Overview({
               );
             })}
           </div>
-          <button className="text-action panel-link" type="button" onClick={() => window.dispatchEvent(new CustomEvent("astra:navigate", { detail: "vitals" }))}>VIEW ALL VITALS ↗</button>
+          <button className="text-action panel-link" type="button" onClick={onOpenVitals}>VIEW ALL VITALS ↗</button>
         </section>
 
         <section className="overview-panel alerts-panel">
