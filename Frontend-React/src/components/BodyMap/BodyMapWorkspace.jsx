@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { bodyRegions } from "../../data/bodyRegions";
 import BodyControls from "./BodyControls";
 import BodyDiagram from "./BodyDiagram";
@@ -13,18 +13,13 @@ function BodyMapWorkspace({
   initialSelectedRegion = "chest",
   onSelectedRegionChange,
 }) {
-  const [view, setView] = useState("front");
-  const [selectedRegion, setSelectedRegion] = useState(initialSelectedRegion);
+  const initialRegion =
+    bodyRegions.find((item) => item.id === initialSelectedRegion) ||
+    bodyRegions.find((item) => item.id === "chest") ||
+    bodyRegions[0];
 
-  useEffect(() => {
-    if (initialSelectedRegion) {
-      const region = bodyRegions.find((item) => item.id === initialSelectedRegion);
-      if (region) {
-        setSelectedRegion(region.id);
-        setView(region.view);
-      }
-    }
-  }, [initialSelectedRegion]);
+  const [view, setView] = useState(initialRegion?.view || "front");
+  const [selectedRegion, setSelectedRegion] = useState(initialRegion?.id || "chest");
 
   const selectedDetails = bodyRegions.find((region) => region.id === selectedRegion) || null;
 
