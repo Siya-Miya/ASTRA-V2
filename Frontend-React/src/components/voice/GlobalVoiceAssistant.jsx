@@ -15,11 +15,9 @@ function createWavBlob(audioBuffer) {
 
   for (let frame = 0; frame < frameCount; frame += 1) {
     let total = 0;
-
     for (let channel = 0; channel < channelCount; channel += 1) {
       total += channels[channel][frame];
     }
-
     samples[frame] = total / channelCount;
   }
 
@@ -49,7 +47,6 @@ function createWavBlob(audioBuffer) {
   view.setUint32(40, dataSize, true);
 
   let offset = 44;
-
   for (let index = 0; index < frameCount; index += 1) {
     const sample = Math.max(-1, Math.min(1, samples[index]));
     const value = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
@@ -62,7 +59,6 @@ function createWavBlob(audioBuffer) {
 
 async function convertRecordingToWav(recording) {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-
   if (!AudioContextClass) {
     throw new Error("This browser does not support audio conversion.");
   }
@@ -97,7 +93,11 @@ async function transcribeRecording(recording) {
 }
 
 function getNavigationCommand(transcript) {
-  const command = transcript.toLowerCase().replace(/^(hey\\s+)?astra[\\s,:-]*/i, "").replace(/[.!?]/g, "").trim();
+  const command = transcript
+    .toLowerCase()
+    .replace(/^(hey\s+)?astra[\s,:-]*/i, "")
+    .replace(/[.!?]/g, "")
+    .trim();
 
   const commands = [
     { phrases: ["open overview", "show overview", "go to overview", "open dashboard"], page: "overview", label: "Overview" },
@@ -133,42 +133,9 @@ function GlobalVoiceAssistant({ onNavigate }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [transcript, setTranscript] = useState("");
+  const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState("");
-
-  async function processRecording(recording) {
-    setIsProcessing(true);
-    setError("");
-    setTranscript("");
-    setAnswer("");
-
-    try {
-      const recognisedText = await transcribeRecording(recording);
-
-      if (!recognisedText) {
-        setError("I couldn't hear a clear question. Please try again.");
-        return;
-      }
-
-      setTranscript(recognisedText);
-
-      const navigation = getNavigationCommand(recognisedText);
-
-      if (navigation) {
-        onNavigate(navigation.page);
-        setAnswer(`Opening ${navigation.label}.`);
-        return;
-      }
-
-      const response = await askKnowledge(recognisedText);
-      setAnswer(getAnswerText(response.data));
-    } catch (requestError) {
-      setError(requestError.message || "ASTRA Assist could not process that request.");
-    } finally {
-      setIsProcessing(false);
-    }
-  }
 
   async function handleMicrophone() {
     setError("");
@@ -186,7 +153,13 @@ function GlobalVoiceAssistant({ onNavigate }) {
         throw new Error("Voice recording is not supported by this browser.");
       }
 
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
       streamRef.current = stream;
       chunksRef.current = [];
 
@@ -194,32 +167,70 @@ function GlobalVoiceAssistant({ onNavigate }) {
       recorderRef.current = recorder;
 
       recorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          chunksRef.current.push(event.data);
-        }
+        if (event.data.size > 0) chunksRef.current.push(event.data);
       };
 
-      recorder.onstop = () => {
+      recorder.onstop = async () => {
         const recording = new Blob(chunksRef.current, {
           type: recorder.mimeType || "audio/webm",
         });
 
         streamRef.current?.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
+        setIsProcessing(true);
+        setError("");
 
-        processRecording(recording);
+        try {
+          const recognisedText = await transcribeRecording(recording);
+          if (!recognisedText) {
+            setError("ASTRA couldn't make out the recording. Try again, or type your question.");
+          } else {
+            setQuestion(recognisedText);
+            setAnswer("");
+          }
+        } catch (recordingError) {
+          setError(recordingError.message || "ASTRA could not transcribe that recording.");
+        } finally {
+          setIsProcessing(false);
+        }
       };
 
       recorder.start();
-      setIsOpen(true);
       setIsRecording(true);
-      setTranscript("");
+      setQuestion("");
       setAnswer("");
     } catch (recordingError) {
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
       setError(recordingError.message || "ASTRA could not access the microphone.");
-      setIsOpen(true);
+    }
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    const trimmedQuestion = question.trim();
+
+    if (!trimmedQuestion || isProcessing || isRecording) return;
+
+    setIsProcessing(true);
+    setError("");
+    setAnswer("");
+
+    try {
+      const navigation = getNavigationCommand(trimmedQuestion);
+
+      if (navigation) {
+        onNavigate(navigation.page);
+        setAnswer(`Opening ${navigation.label}.`);
+        return;
+      }
+
+      const response = await askKnowledge(trimmedQuestion);
+      setAnswer(getAnswerText(response.data));
+    } catch (requestError) {
+      setError(requestError.message || "ASTRA Assist could not process that request.");
+    } finally {
+      setIsProcessing(false);
     }
   }
 
@@ -228,20 +239,16 @@ function GlobalVoiceAssistant({ onNavigate }) {
       recorderRef.current?.stop();
       setIsRecording(false);
     }
-
     setIsOpen(false);
   }
 
   return (
     <>
       <button
-        className={`astra-voice-launcher${isRecording ? " is-recording" : ""}`}
+        className="astra-voice-launcher"
         type="button"
-        onClick={() => {
-          setIsOpen(true);
-          if (!isRecording && !isProcessing) handleMicrophone();
-        }}
-        aria-label="Open ASTRA voice assistant"
+        onClick={() => setIsOpen(true)}
+        aria-label="Open ASTRA assistant"
         title="Ask ASTRA from anywhere"
       >
         <span className="astra-voice-launcher-icon" aria-hidden="true">●</span>
@@ -249,48 +256,61 @@ function GlobalVoiceAssistant({ onNavigate }) {
       </button>
 
       {isOpen && (
-        <section className="astra-voice-panel" role="dialog" aria-label="ASTRA voice assistant">
+        <section className="astra-voice-panel" role="dialog" aria-label="ASTRA assistant">
           <div className="astra-voice-panel-heading">
             <div>
-              <span className="eyebrow">GLOBAL VOICE INTERFACE</span>
+              <span className="eyebrow">GLOBAL ASSISTANT INTERFACE</span>
               <h2>ASTRA Assist</h2>
             </div>
             <button className="astra-voice-close" type="button" onClick={closeAssistant} aria-label="Close ASTRA Assist">×</button>
           </div>
 
           <p className="astra-voice-instruction">
-            {isRecording
-              ? "Listening. Tap the microphone when you've finished speaking."
-              : isProcessing
-                ? "Processing your request locally..."
-                : "Tap the microphone and ask a question or give a navigation command."}
+            Ask by typing or use the microphone. You can review and edit the transcription before sending it.
           </p>
 
-          <button
-            className={`astra-voice-record-button${isRecording ? " is-recording" : ""}`}
-            type="button"
-            onClick={handleMicrophone}
-            disabled={isProcessing}
-          >
-            {isProcessing ? "PROCESSING..." : isRecording ? "STOP RECORDING" : "START VOICE INPUT"}
-          </button>
-
-          {transcript && (
-            <div className="astra-voice-transcript">
-              <span className="eyebrow">RECOGNISED REQUEST</span>
-              <p>{transcript}</p>
+          <form className="astra-voice-form" onSubmit={handleSubmit}>
+            <label htmlFor="astra-global-question">YOUR QUESTION OR COMMAND</label>
+            <textarea
+              id="astra-global-question"
+              value={question}
+              onChange={(event) => setQuestion(event.target.value)}
+              placeholder="Example: What can a decrease in oxygen saturation indicate?"
+              maxLength={500}
+              rows={4}
+            />
+            <div className="astra-voice-form-footer">
+              <span>{question.length}/500</span>
+              <button
+                className="astra-voice-record-button"
+                type="button"
+                onClick={handleMicrophone}
+                disabled={isProcessing}
+              >
+                {isProcessing ? "PROCESSING..." : isRecording ? "STOP RECORDING" : "USE MICROPHONE"}
+              </button>
+              <button
+                className="action-button"
+                type="submit"
+                disabled={isProcessing || isRecording || !question.trim()}
+              >
+                {isProcessing ? "PLEASE WAIT..." : "ASK ASTRA"}
+              </button>
             </div>
-          )}
+          </form>
 
+          {isRecording && <p className="astra-voice-status">Listening. Tap STOP RECORDING when you've finished.</p>}
+          {isProcessing && <p className="astra-voice-status">Transcribing or searching ASTRA's local knowledge base...</p>}
           {answer && (
             <div className="astra-voice-answer" aria-live="polite">
               <span className="eyebrow">ASTRA RESPONSE</span>
               <p>{answer}</p>
             </div>
           )}
-
           {error && <p className="astra-voice-error" role="alert">{error}</p>}
-          <p className="astra-voice-footnote">Microphone is only active while recording. Voice recognition uses ASTRA's onboard Vosk model.</p>
+          <p className="astra-voice-footnote">
+            The microphone is only active while recording. Voice transcription uses ASTRA's offline Vosk model. Check the recognised words before sending.
+          </p>
         </section>
       )}
     </>
