@@ -6,7 +6,7 @@ import {
 
 function TrendChart({ metric, readings }) {
   const points = [...readings]
-    .filter((reading) => reading.metric === metric.id)
+    .filter((reading) => reading.metric === metric.id && Number.isFinite(Number(reading.value)))
     .sort((a, b) => new Date(a.recorded_at) - new Date(b.recorded_at))
     .slice(-8);
 
@@ -14,8 +14,7 @@ function TrendChart({ metric, readings }) {
     return <p className="region-empty-history">No history recorded for this metric yet.</p>;
   }
 
-  const values = points.map((point) => Number(point.value)).filter(Number.isFinite);
-  if (values.length === 0) return <p className="region-empty-history">Trend unavailable for these records.</p>;
+  const values = points.map((point) => Number(point.value));
 
   const min = Math.min(...values);
   const max = Math.max(...values);
@@ -45,7 +44,7 @@ function TrendChart({ metric, readings }) {
   );
 }
 
-function RegionDetails({ region, readings = [], alerts = [], regionAlerts = [], onInspectAlert, compact }) {
+function RegionDetails({ region, readings = [], regionAlerts = [], onInspectAlert, compact }) {
   if (!region) return null;
 
   const latest = latestReadingsByMetric(readings);
