@@ -44,7 +44,7 @@ function TrendChart({ metric, readings }) {
   );
 }
 
-function RegionDetails({ region, readings = [], regionAlerts = [], onInspectAlert, compact }) {
+function RegionDetails({ region, readings = [], regionAlerts = [], compact }) {
   if (!region) return null;
 
   const latest = latestReadingsByMetric(readings);
@@ -94,11 +94,6 @@ function RegionDetails({ region, readings = [], regionAlerts = [], onInspectAler
                   <span className={`severity-tag severity-${alert.severity}`}>{alert.severity}</span>
                   <strong>{alert.alert_type.replaceAll("_", " ")}</strong>
                   <p>{alert.message}</p>
-                  {!compact && onInspectAlert && (
-                    <button type="button" className="text-action" onClick={() => onInspectAlert(alert)}>
-                      INSPECT REGION
-                    </button>
-                  )}
                 </article>
               ))}
             </div>
