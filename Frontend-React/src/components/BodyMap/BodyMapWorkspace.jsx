@@ -5,7 +5,7 @@ import BodyDiagram from "./BodyDiagram";
 import BodyLegend from "./BodyLegend";
 import RegionDetails from "./RegionDetails";
 
-function BodyMapWorkspace({ compact = false, onExpand }) {
+function BodyMapWorkspace({ compact = false, onExpand, readings = [], alerts = [] }) {
   const [view, setView] = useState("front");
   const [selectedRegion, setSelectedRegion] = useState("chest");
   const [regionStatuses] = useState({});
@@ -31,16 +31,24 @@ function BodyMapWorkspace({ compact = false, onExpand }) {
       </div>
       <div className="body-map-content">
         <div className="body-map-visual">
-          <BodyDiagram view={view} mode={compact ? "compact" : "full"}
-            selectedRegion={selectedRegion} regionStatuses={regionStatuses}
-            onRegionSelect={setSelectedRegion} />
+          <BodyDiagram
+            view={view}
+            mode={compact ? "compact" : "full"}
+            selectedRegion={selectedRegion}
+            regionStatuses={regionStatuses}
+            onRegionSelect={setSelectedRegion}
+          />
           <BodyLegend />
         </div>
-        <RegionDetails region={selectedDetails}
-          status={regionStatuses[selectedRegion] || "normal"} compact={compact} />
+        <RegionDetails
+          region={selectedDetails}
+          readings={readings}
+          alerts={alerts}
+          compact={compact}
+        />
       </div>
       <p className="body-map-disclaimer">
-        Illustrative region map. Statuses are placeholders until connected to validated crew readings.
+        Illustrative anatomical navigation only. Crew telemetry is shown as context and is not mapped to body regions or used to make a diagnosis.
       </p>
     </div>
   );
