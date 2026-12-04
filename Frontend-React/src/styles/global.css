@@ -1,0 +1,49 @@
+
+:root {
+  font-family: "Segoe UI", Arial, sans-serif;
+
+  color: #e8f0fa;
+  background: #080e19;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --bg-main: #080e19;
+  --bg-panel: #101a2a;
+  --bg-panel-light: #162338;
+
+  --accent: #36b9e9;
+  --accent-soft: rgba(54, 185, 233, 0.12);
+
+  --text-primary: #e8f0fa;
+  --text-secondary: #8fa3bb;
+
+  --border: rgba(145, 170, 200, 0.15);
+
+  --critical: #ff5265;
+  --warning: #f3b84b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg-main);
+}
+
+button {
+  font: inherit;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+#root {
+  min-height: 100vh;
+}
