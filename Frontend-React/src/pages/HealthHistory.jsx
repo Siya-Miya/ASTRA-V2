@@ -1,5 +1,4 @@
-import { useMemo } from "react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { metricDefinitions, formatRecordedAt } from "../data/missionData";
 
 function HealthHistory({ readings }) {
