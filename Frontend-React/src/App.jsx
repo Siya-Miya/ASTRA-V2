@@ -28,7 +28,6 @@ function App() {
   const [apiError, setApiError] = useState("");
 
   const loadMissionData = useCallback(async () => {
-    setApiStatus("connecting");
     try {
       const [crewData, readingData, alertResult] = await Promise.all([
         getCrew(),
