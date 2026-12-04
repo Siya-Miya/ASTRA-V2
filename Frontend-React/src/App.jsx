@@ -9,6 +9,7 @@ import BodyMap from "./pages/BodyMap";
 import Vitals from "./pages/Vitals";
 import HealthHistory from "./pages/HealthHistory";
 import Alerts from "./pages/Alerts";
+import AstraAssist from "./pages/AstraAssist";
 
 import {
   acknowledgeAlert,
@@ -160,6 +161,8 @@ function App() {
         return <Vitals {...sharedProps} />;
       case "health-history":
         return <HealthHistory {...sharedProps} />;
+      case "astra-assist":
+        return <AstraAssist />;
       case "alerts":
         return (
           <Alerts
