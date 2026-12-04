@@ -83,3 +83,22 @@
 .region-details.is-compact .region-context-note { font-size: 9px; margin: 8px 0; }
 
 .legend-indicator.selected-key { background: var(--accent); box-shadow: 0 0 7px rgba(54,185,233,.45); }
+
+.region-history { margin-top: 18px; }
+.region-trend { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.region-trend-heading { display: flex; justify-content: space-between; gap: 8px; color: var(--text-secondary); font-size: 10px; }
+.region-trend-heading strong { color: var(--text-primary); font-size: 10px; font-weight: 500; }
+.region-trend svg { display: block; width: 100%; height: 72px; margin-top: 4px; overflow: visible; color: var(--accent); }
+.region-trend svg line { stroke: rgba(145,170,200,.2); stroke-width: 1; }
+.region-trend svg polyline { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.region-trend svg circle { fill: var(--bg-panel); stroke: currentColor; stroke-width: 1.5; }
+.region-trend small, .region-empty-history { color: var(--text-secondary); font-size: 9px; }
+.region-linked-alerts { margin-top: 16px; }
+.region-linked-alerts article { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.region-linked-alerts article strong { display: block; margin-top: 7px; font-size: 10px; text-transform: capitalize; }
+.region-linked-alerts article p { margin: 5px 0 8px; font-size: 10px; }
+.region-linked-alerts .text-action { padding: 6px 8px; }
+.alert-region-link { display: block; margin: 0 0 12px; }
+.region-details.is-compact .region-history,
+.region-details.is-compact .region-linked-alerts { display: none; }
+.region-details.is-compact .region-telemetry-heading > span:last-child { font-size: 7px; }
