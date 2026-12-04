@@ -346,3 +346,20 @@
   .simulator-panel, .history-toolbar { align-items: flex-start; flex-direction: column; }
   .alert-meta { flex-direction: column; }
 }
+
+
+.trend-panel {
+  margin: 4px 0 22px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: rgba(5, 12, 23, .42);
+}
+.trend-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.trend-heading h3 { margin: 0; font-size: 14px; font-weight: 500; }
+.trend-heading > span { color: var(--text-secondary); font-size: 10px; }
+.trend-chart { display: block; width: 100%; height: auto; max-height: 220px; margin-top: 12px; overflow: visible; color: var(--accent); }
+.trend-chart line { stroke: rgba(145,170,200,.18); stroke-width: 1; }
+.trend-chart polyline { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.trend-chart circle { fill: var(--bg-panel); stroke: currentColor; stroke-width: 2; }
+.trend-panel p { margin: 8px 0 0; color: var(--text-secondary); font-size: 10px; line-height: 1.5; }
