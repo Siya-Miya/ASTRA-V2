@@ -8,7 +8,7 @@ import RegionDetails from "./RegionDetails";
 function BodyMapWorkspace({ compact = false, onExpand, readings = [], alerts = [] }) {
   const [view, setView] = useState("front");
   const [selectedRegion, setSelectedRegion] = useState("chest");
-  const [regionStatuses] = useState({});
+  const regionStatuses = {};
 
   const selectedDetails =
     bodyRegions.find((region) => region.id === selectedRegion) || null;
