@@ -20,6 +20,7 @@ import {
 
 function App() {
   const [activePage, setActivePage] = useState("overview");
+  const [selectedBodyRegion, setSelectedBodyRegion] = useState("chest");
   const [crew, setCrew] = useState([]);
   const [selectedCrewId, setSelectedCrewId] = useState(1);
   const [readings, setReadings] = useState([]);
@@ -89,6 +90,11 @@ function App() {
     await loadMissionData();
   }
 
+  function handleInspectRegion(regionId) {
+    setSelectedBodyRegion(regionId);
+    setActivePage("body-map");
+  }
+
   function renderPage() {
     const sharedProps = {
       crew: selectedCrew,
@@ -111,13 +117,24 @@ function App() {
           />
         );
       case "body-map":
-        return <BodyMap {...sharedProps} />;
+        return (
+          <BodyMap
+            {...sharedProps}
+            initialSelectedRegion={selectedBodyRegion}
+          />
+        );
       case "vitals":
         return <Vitals {...sharedProps} />;
       case "health-history":
         return <HealthHistory {...sharedProps} />;
       case "alerts":
-        return <Alerts {...sharedProps} onAcknowledge={handleAcknowledgeAlert} />;
+        return (
+          <Alerts
+            {...sharedProps}
+            onAcknowledge={handleAcknowledgeAlert}
+            onInspectRegion={handleInspectRegion}
+          />
+        );
       default:
         return (
           <section>
