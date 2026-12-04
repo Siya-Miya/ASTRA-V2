@@ -1,22 +1,16 @@
-
 function BodyLegend() {
-  const statuses = [
-    { id: "normal", label: "Normal" },
-    { id: "warning", label: "Warning" },
-    { id: "critical", label: "Critical" }
-  ];
-
   return (
     <div className="body-legend">
-      <span className="legend-heading">HEALTH STATUS</span>
-
+      <span className="legend-heading">MAP KEY</span>
       <div className="legend-items">
-        {statuses.map((status) => (
-          <div className="legend-item" key={status.id}>
-            <span className={`legend-indicator status-${status.id}`} />
-            <span>{status.label}</span>
-          </div>
-        ))}
+        <div className="legend-item">
+          <span className="legend-indicator selected-key" />
+          <span>Selected region</span>
+        </div>
+        <div className="legend-item">
+          <span className="legend-indicator" />
+          <span>Selectable region</span>
+        </div>
       </div>
     </div>
   );
