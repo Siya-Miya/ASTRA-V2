@@ -41,3 +41,43 @@
 .body-map-page-panel .body-map-content { grid-template-columns: minmax(0, 1.5fr) minmax(220px, 0.7fr); }
 @media (max-width: 850px) { .body-map-content, .body-map-page-panel .body-map-content { grid-template-columns: 1fr; } .region-details { min-height: auto; } }
 @media (max-width: 520px) { .body-map-toolbar { align-items: flex-start; flex-direction: column; } .body-view-label { display: none; } .body-map-visual { padding: 8px 4px; } }
+
+
+.region-context-note {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.region-telemetry-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 15px;
+}
+.region-telemetry-heading > span:last-child {
+  color: var(--text-secondary);
+  font-size: 8px;
+  letter-spacing: .5px;
+  white-space: nowrap;
+}
+.region-telemetry-list { display: flex; flex-direction: column; gap: 0; }
+.region-telemetry-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.region-telemetry-row > span { color: var(--text-secondary); font-size: 10px; }
+.region-telemetry-row strong { font-size: 11px; font-weight: 500; }
+.region-telemetry-row small {
+  grid-column: 1 / -1;
+  color: var(--text-secondary);
+  font-size: 8px;
+}
+.region-details.is-compact .region-telemetry-row { padding: 7px 0; }
+.region-details.is-compact .region-telemetry-row small { display: none; }
+.region-details.is-compact .region-context-note { font-size: 9px; margin: 8px 0; }
