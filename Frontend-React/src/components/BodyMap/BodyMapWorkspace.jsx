@@ -20,7 +20,6 @@ function BodyMapWorkspace({
 
   const [view, setView] = useState(initialRegion?.view || "front");
   const [selectedRegion, setSelectedRegion] = useState(initialRegion?.id || "chest");
-
   const selectedDetails = bodyRegions.find((region) => region.id === selectedRegion) || null;
 
   const regionStatuses = useMemo(() => {
@@ -30,34 +29,38 @@ function BodyMapWorkspace({
       alert.status !== "resolved" &&
       chestMetrics.some((metric) => alert.alert_type?.startsWith(metric))
     );
-    if (linkedAlerts.some((alert) => alert.severity === "critical")) {
-      statuses.chest = "critical";
-    } else if (linkedAlerts.some((alert) => alert.severity === "warning")) {
-      statuses.chest = "warning";
-    }
+    if (linkedAlerts.some((alert) => alert.severity === "critical")) statuses.chest = "critical";
+    else if (linkedAlerts.some((alert) => alert.severity === "warning")) statuses.chest = "warning";
     return statuses;
   }, [alerts]);
 
   function handleRegionSelect(regionId) {
-    setSelectedRegion(regionId);
     if (regionId === "head") {
       setView("head");
+      setSelectedRegion("head-forehead");
+      onSelectedRegionChange?.("head-forehead");
+      return;
     }
+    setSelectedRegion(regionId);
     onSelectedRegionChange?.(regionId);
-  }
-
-  function handleBackFromHead() {
-    setView("front");
-    setSelectedRegion("head");
-    onSelectedRegionChange?.("head");
   }
 
   function handleViewChange(nextView) {
     setView(nextView);
-    const firstRegion = bodyRegions.find((region) => region.view === nextView);
-    if (firstRegion) handleRegionSelect(firstRegion.id);
+    if (nextView === "front" || nextView === "back") {
+      const firstRegion = bodyRegions.find((region) => region.view === nextView && region.id !== "head");
+      if (firstRegion) {
+        setSelectedRegion(firstRegion.id);
+        onSelectedRegionChange?.(firstRegion.id);
+      }
+    }
   }
 
+  function handleHeadBack() {
+    setView("front");
+    setSelectedRegion("head");
+    onSelectedRegionChange?.("head");
+  }
 
   const regionAlerts = alerts.filter((alert) =>
     alert.status !== "resolved" &&
@@ -82,9 +85,9 @@ function BodyMapWorkspace({
             selectedRegion={selectedRegion}
             regionStatuses={regionStatuses}
             onRegionSelect={handleRegionSelect}
-            onBackFromHead={handleBackFromHead}
+            onHeadBack={handleHeadBack}
           />
-          <BodyLegend />
+          {view !== "head" && <BodyLegend />}
         </div>
         <RegionDetails
           region={selectedDetails}
@@ -94,7 +97,7 @@ function BodyMapWorkspace({
         />
       </div>
       <p className="body-map-disclaimer">
-        Illustrative navigation only. Highlighting indicates an alert associated with a monitoring metric, not a sensor location, anatomical finding, or diagnosis.
+        Illustrative surface map only. Region selection is for navigation and monitoring context, not diagnosis or anatomical sensor localisation.
       </p>
     </div>
   );
