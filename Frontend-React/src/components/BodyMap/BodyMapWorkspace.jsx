@@ -40,7 +40,16 @@ function BodyMapWorkspace({
 
   function handleRegionSelect(regionId) {
     setSelectedRegion(regionId);
+    if (regionId === "head") {
+      setView("head");
+    }
     onSelectedRegionChange?.(regionId);
+  }
+
+  function handleBackFromHead() {
+    setView("front");
+    setSelectedRegion("head");
+    onSelectedRegionChange?.("head");
   }
 
   function handleViewChange(nextView) {
@@ -73,6 +82,7 @@ function BodyMapWorkspace({
             selectedRegion={selectedRegion}
             regionStatuses={regionStatuses}
             onRegionSelect={handleRegionSelect}
+            onBackFromHead={handleBackFromHead}
           />
           <BodyLegend />
         </div>
