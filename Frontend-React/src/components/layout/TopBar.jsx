@@ -1,5 +1,10 @@
+function TopBar({ apiStatus }) {
+  const statusLabel = {
+    online: "API CONNECTED",
+    connecting: "CONNECTING TO API",
+    offline: "API OFFLINE",
+  }[apiStatus] || "API STATUS UNKNOWN";
 
-function TopBar() {
   return (
     <header className="topbar">
       <div className="topbar-brand">
@@ -9,12 +14,12 @@ function TopBar() {
 
       <div className="topbar-mission">
         <span>MISSION STATUS</span>
-        <strong>ACTIVE MISSION</strong>
+        <strong>MONITORING CONSOLE</strong>
       </div>
 
       <div className="topbar-crew">
-        <span className="status-indicator"></span>
-        <span>CREW SYSTEMS ONLINE</span>
+        <span className={`status-indicator api-${apiStatus}`}></span>
+        <span>{statusLabel}</span>
       </div>
     </header>
   );
